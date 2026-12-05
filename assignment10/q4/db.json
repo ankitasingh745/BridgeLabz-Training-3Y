@@ -1,0 +1,24 @@
+{
+  "users": [
+    { "id": 1, "name": "Aarav Sharma", "email": "aarav@example.com" },
+    { "id": 2, "name": "Priya Verma", "email": "priya@example.com" },
+    { "id": 3, "name": "Rohan Mehta", "email": "rohan@example.com" },
+    { "id": 4, "name": "Sneha Kapoor", "email": "sneha@example.com" },
+    { "id": 5, "name": "Vikram Singh", "email": "vikram@example.com" }
+  ],
+  "orders": [
+    { "id": 1, "userId": 1, "productId": 1, "amount": 799 },
+    { "id": 2, "userId": 2, "productId": 2, "amount": 3499 },
+    { "id": 3, "userId": 3, "productId": 3, "amount": 1999 },
+    { "id": 4, "userId": 1, "productId": 4, "amount": 999 },
+    { "id": 5, "userId": 4, "productId": 5, "amount": 1299 },
+    { "id": 6, "userId": 5, "productId": 2, "amount": 3499 }
+  ],
+  "products": [
+    { "id": 1, "name": "Wireless Mouse", "price": 799 },
+    { "id": 2, "name": "Mechanical Keyboard", "price": 3499 },
+    { "id": 3, "name": "Bluetooth Speaker", "price": 1999 },
+    { "id": 4, "name": "USB-C Charger", "price": 999 },
+    { "id": 5, "name": "Laptop Stand", "price": 1299 }
+  ]
+}

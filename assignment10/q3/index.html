@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q3 - Task Manager</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+  select { padding: 8px; font-size: 15px; margin-bottom: 14px; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #eee; }
+  li.done .title { text-decoration: line-through; color: #888; }
+  .tag { margin-left: auto; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #eef; }
+  .High { background: #fde0e0; } .Medium { background: #fff1cc; } .Low { background: #dff5e3; }
+  #msg { color: #b00; }
+</style>
+</head>
+<body>
+<h2>Task Manager</h2>
+<select id="filter">
+  <option value="all">All Tasks</option>
+  <option value="Low">Low Priority</option>
+  <option value="Medium">Medium Priority</option>
+  <option value="High">High Priority</option>
+  <option value="completed">Completed</option>
+</select>
+<div id="msg"></div>
+<ul id="list"></ul>
+
+<script>
+const API = "http://localhost:3003/tasks";
+
+function buildParams() {
+  const f = $("#filter").val();
+  if (f === "all") return {};
+  if (f === "completed") return { completed: true };
+  return { priority: f };
+}
+
+function loadTasks() {
+  $("#msg").text("");
+  $.ajax({ url: API, method: "GET", data: buildParams(), dataType: "json" })
+    .done(function (tasks) {
+      const $list = $("#list").empty();
+      if (!tasks.length) { $list.append("<li>No tasks found.</li>"); return; }
+      tasks.forEach(t => {
+        const $li = $("<li>").toggleClass("done", t.completed);
+        const $cb = $("<input type='checkbox'>").prop("checked", t.completed);
+        $cb.on("change", function () { toggleTask(t.id, this.checked); });
+        $li.append($cb, $("<span class='title'>").text(t.title),
+                   $("<span class='tag'>").addClass(t.priority).text(t.priority));
+        $list.append($li);
+      });
+    })
+    .fail(() => $("#msg").text("Could not load tasks."));
+}
+
+function toggleTask(id, completed) {
+  $.ajax({
+    url: API + "/" + id, method: "PATCH",
+    contentType: "application/json",
+    data: JSON.stringify({ completed: completed })
+  }).done(loadTasks)                       // reload so current filter stays correct
+    .fail(() => { $("#msg").text("Failed to update task."); loadTasks(); });
+}
+
+$("#filter").on("change", loadTasks);
+loadTasks();
+</script>
+</body>
+</html>

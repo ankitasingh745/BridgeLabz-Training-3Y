@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q5 - College Timetable Viewer</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 16px; }
+  select { padding: 8px; font-size: 15px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+  th { background: #f5f5f5; }
+  .msg { padding: 14px; color: #b00; }
+</style>
+</head>
+<body>
+<h2>College Timetable</h2>
+<select id="day">
+  <option value="">-- Select Day --</option>
+  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+  <option>Thursday</option><option>Friday</option><option>Saturday</option>
+</select>
+<div id="output"></div>
+
+<script>
+const API = "http://localhost:3005/timetable";
+const output = document.getElementById("output");
+
+document.getElementById("day").addEventListener("change", async function () {
+  const day = this.value;
+  if (!day) { output.innerHTML = ""; return; }
+  output.innerHTML = "<div class='msg' style='color:#555'>Loading...</div>";
+  try {
+    const res = await fetch(`${API}?day=${encodeURIComponent(day)}`);
+    if (!res.ok) throw new Error("Request failed");
+    const classes = await res.json();
+
+    if (!classes.length) {
+      output.innerHTML = "<div class='msg'>No classes today.</div>";
+      return;
+    }
+    const table = document.createElement("table");
+    table.innerHTML = "<tr><th>Subject</th><th>Faculty</th><th>Time</th></tr>";
+    classes.forEach(c => {
+      const tr = document.createElement("tr");
+      [c.subject, c.faculty, c.time].forEach(text => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    output.innerHTML = "";
+    output.appendChild(table);
+  } catch (err) {
+    output.innerHTML = "<div class='msg'>Could not load timetable.</div>";
+  }
+});
+</script>
+</body>
+</html>

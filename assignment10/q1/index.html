@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q1 - Live Product Search</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+  #search { width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box; }
+  #loader { display: none; margin: 12px 0; color: #555; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ccc;
+             border-top-color: #333; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .item { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #eee; }
+  .item img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+  .price { color: #2a7; font-weight: bold; }
+  .empty { padding: 16px; color: #b00; }
+</style>
+</head>
+<body>
+<h2>Live Product Search</h2>
+<input type="text" id="search" placeholder="Type to search products...">
+<div id="loader"><span class="spinner"></span> Searching...</div>
+<div id="results"></div>
+
+<script>
+const API = "http://localhost:3001/products";
+let currentRequest = null, timer = null;
+
+function render(products) {
+  const $r = $("#results").empty();
+  if (!products.length) {
+    $r.append($("<div class='empty'>").text("No products found"));
+    return;
+  }
+  products.forEach(p => {
+    const $row = $("<div class='item'>");
+    $row.append($("<img>").attr({ src: p.image, alt: p.name }));
+    const $info = $("<div>");
+    $info.append($("<div>").text(p.name));
+    $info.append($("<div class='price'>").text("₹" + p.price));
+    $row.append($info);
+    $r.append($row);
+  });
+}
+
+function search(q) {
+  if (currentRequest) currentRequest.abort();   // cancel outdated request
+  $("#loader").show();
+  currentRequest = $.ajax({
+    url: API, method: "GET", data: { q: q }, dataType: "json"
+  }).done(render)
+    .fail((xhr, status) => {
+      if (status === "abort") return;
+      $("#results").html("<div class='empty'>Error loading products.</div>");
+    })
+    .always((xhr, status) => { if (status !== "abort") $("#loader").hide(); });
+}
+
+$("#search").on("input", function () {
+  clearTimeout(timer);
+  const q = $(this).val().trim();
+  timer = setTimeout(() => search(q), 200);
+});
+
+search("");   // initial load
+</script>
+</body>
+</html>
